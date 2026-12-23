@@ -15,7 +15,6 @@ El sitio se publica en tres idiomas con el mismo diseño. **El español es el id
 | Portugués (`pt-BR`) | `/pt/` | `/pt/modulos/<slug-pt>/` |
 
 - Cada página enlaza su equivalente en los otros idiomas con el selector de idioma (en el encabezado, un botón con el globo y el código que despliega `Español`, `English`, `Português`, visible también en móvil junto a la hamburguesa; en el pie, los mismos nombres como enlaces) y con `<link rel="alternate" hreflang>`; `x-default` apunta al español. El nombre de cada idioma es `nativeName` en `content/i18n/<código>.mjs`.
-- No hay redirección automática por idioma del navegador.
 - El slug en español de cada módulo (`analisis-gis`, `monitoreo`, …) es su id interno: catálogo, conexiones y el campo `module_interest` del formulario. Los slugs en inglés y portugués viven en `content/i18n/en.mjs` y `pt.mjs`.
 - Las URLs y los anclajes en español (`#modulos`, `#preguntas-frecuentes`, …) son enlaces publicados: no cambian.
 - El formulario de demo envía un campo oculto `language` (`es`, `en` o `pt`) y un asunto traducido.
@@ -23,12 +22,12 @@ El sitio se publica en tres idiomas con el mismo diseño. **El español es el id
 
 ### Idioma según el navegador
 
-`vercel.json` redirige **solo la página principal** (`/`) a `/pt/` o `/en/` cuando el primer idioma del navegador (`Accept-Language`) es portugués o inglés. Cualquier otro idioma ve el español.
+`vercel.json` redirige **solo la página principal** (`/`) a `/pt/` o `/en/` cuando el navegador envía `Sec-Fetch-Mode: navigate` y el primer idioma de `Accept-Language` es portugués o inglés. Las solicitudes sin esa señal de navegación reciben la portada en español directamente. Así los verificadores pueden leer la etiqueta del dominio sin un salto a otra ruta.
 
 - Los enlaces directos a `/en/`, `/pt/` o a un módulo nunca se redirigen.
 - Al elegir un idioma en el selector, `script.js` guarda la cookie `farmia_lang` por un año y la redirección deja de actuar: quien elige «Español» se queda en español.
 - Es una redirección temporal (307) y no depende de la IP.
-- No se puede probar con el servidor local ni en las vistas previas protegidas de Vercel: se verifica en producción con `curl -I -H "Accept-Language: pt-BR" https://www.farmiasolutions.com/`.
+- Para probar en producción, ejecutá `curl -I -H "Sec-Fetch-Mode: navigate" -H "Accept-Language: pt-BR" https://www.farmiasolutions.com/`. Debe responder 307 a `/pt/`. Sin el encabezado `Sec-Fetch-Mode`, debe responder 200.
 
 ## Estructura
 
