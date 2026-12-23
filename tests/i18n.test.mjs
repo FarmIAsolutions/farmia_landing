@@ -425,7 +425,7 @@ test('script.js speaks the page language and falls back to Spanish without a lan
   }
 })
 
-test('redirects only the home page by browser language, and only until a language is chosen', () => {
+test('redirects only browser navigations to the home page until a language is chosen', () => {
   const config = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
   assert.deepEqual(Object.keys(config).filter((key) => key !== '$schema'), ['redirects'])
   assert.deepEqual(config.redirects.map(({ destination }) => destination), ['/pt/', '/en/'])
@@ -434,7 +434,10 @@ test('redirects only the home page by browser language, and only until a languag
     const rule = config.redirects[index]
     assert.equal(rule.source, '/', 'only the home page is redirected')
     assert.equal(rule.permanent, false, 'the redirect is temporary')
-    assert.deepEqual(rule.has, [{ type: 'header', key: 'accept-language', value: { pre: prefix } }], 'matches the first browser language only')
+    assert.deepEqual(rule.has, [
+      { type: 'header', key: 'sec-fetch-mode', value: 'navigate' },
+      { type: 'header', key: 'accept-language', value: { pre: prefix } },
+    ], 'verification requests without navigation headers must reach the home page directly')
     assert.deepEqual(rule.missing, [{ type: 'cookie', key: 'farmia_lang' }], 'a chosen language switches the redirect off')
     assert.ok(existsSync(new URL(`..${rule.destination}index.html`, import.meta.url)))
   }

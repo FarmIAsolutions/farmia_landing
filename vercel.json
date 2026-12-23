@@ -3,14 +3,20 @@
   "redirects": [
     {
       "source": "/",
-      "has": [{ "type": "header", "key": "accept-language", "value": { "pre": "pt" } }],
+      "has": [
+        { "type": "header", "key": "sec-fetch-mode", "value": "navigate" },
+        { "type": "header", "key": "accept-language", "value": { "pre": "pt" } }
+      ],
       "missing": [{ "type": "cookie", "key": "farmia_lang" }],
       "destination": "/pt/",
       "permanent": false
     },
     {
       "source": "/",
-      "has": [{ "type": "header", "key": "accept-language", "value": { "pre": "en" } }],
+      "has": [
+        { "type": "header", "key": "sec-fetch-mode", "value": "navigate" },
+        { "type": "header", "key": "accept-language", "value": { "pre": "en" } }
+      ],
       "missing": [{ "type": "cookie", "key": "farmia_lang" }],
       "destination": "/en/",
       "permanent": false
